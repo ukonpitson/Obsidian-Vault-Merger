@@ -1,0 +1,440 @@
+.ovm-buttons {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.ovm-status {
+  margin-top: 14px;
+  padding: 10px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 6px;
+  white-space: pre-wrap;
+}
+
+.ovm-status:empty {
+  display: none;
+}
+
+.ovm-stats {
+  padding: 10px;
+  margin: 10px 0;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 6px;
+}
+
+.ovm-review-toolbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.ovm-review-toolbar .setting-item {
+  flex: 1;
+  max-width: 360px;
+}
+
+/* ================================
+   REVIEW LAYOUT
+   ================================ */
+
+.ovm-review-split {
+  display: grid;
+
+  /*
+   * Hai panel luôn cùng tồn tại.
+   * Bên trái đủ rộng để thao tác nút.
+   * Bên phải rộng hơn để đọc 2 file.
+   */
+  grid-template-columns:
+    minmax(460px, 0.9fr)
+    minmax(620px, 1.1fr);
+
+  gap: 14px;
+
+  width: 100%;
+  min-height: 60vh;
+
+  align-items: stretch;
+}
+
+.ovm-review-left,
+.ovm-review-right {
+  min-width: 0;
+
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 8px;
+
+  padding: 12px;
+
+  background: var(--background-secondary);
+}
+
+.ovm-review-left {
+  overflow: auto;
+  max-height: 68vh;
+}
+
+.ovm-review-right {
+  overflow: auto;
+  max-height: 68vh;
+
+  background: var(--background-primary);
+
+  transition:
+    opacity 0.12s ease,
+    width 0.12s ease;
+}
+
+.ovm-review-left h3,
+.ovm-review-right h3 {
+  margin-top: 0;
+}
+
+/*
+ * Khi người dùng đã chốt KEEP_A,
+ * KEEP_B, KEEP_BOTH, MERGE hoặc SKIP,
+ * panel phải có thể được ẩn.
+ *
+ * Nhưng khi mở Review lần đầu,
+ * panel phải KHÔNG mang class này.
+ */
+.ovm-review-right-hidden {
+  display: none;
+}
+
+/* ================================
+   REVIEW LIST
+   ================================ */
+
+.ovm-review-list {
+  min-width: 0;
+}
+
+.ovm-review-card {
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 8px;
+
+  padding: 10px;
+  margin: 8px 0;
+
+  background: var(--background-primary);
+}
+
+.ovm-review-card:hover {
+  border-color: var(--interactive-accent);
+}
+
+.ovm-review-head {
+  display: flex;
+  gap: 8px;
+
+  align-items: center;
+
+  margin-bottom: 6px;
+}
+
+.ovm-review-paths {
+  font-family: var(--font-monospace);
+  font-size: 0.82em;
+
+  overflow-wrap: anywhere;
+
+  color: var(--text-muted);
+
+  line-height: 1.5;
+}
+
+.ovm-current-decision {
+  margin-top: 7px;
+  font-size: 0.85em;
+}
+
+.ovm-decision-buttons {
+  display: flex;
+  gap: 5px;
+
+  flex-wrap: wrap;
+
+  margin-top: 8px;
+}
+
+.ovm-decision-buttons button {
+  font-size: 0.72em;
+  padding: 3px 7px;
+}
+
+.ovm-selected {
+  box-shadow:
+    inset 0 0 0 2px
+    var(--interactive-accent);
+}
+
+.ovm-selected-card {
+  border-color:
+    var(--interactive-accent);
+
+  box-shadow:
+    0 0 0 1px
+    var(--interactive-accent);
+}
+
+.ovm-similarity {
+  font-size: 0.82em;
+  color: var(--text-muted);
+}
+
+/* ================================
+   DETAIL
+   ================================ */
+
+.ovm-detail-title {
+  font-size: 1.05em;
+  font-weight: 600;
+
+  margin-bottom: 5px;
+}
+
+.ovm-detail-actions {
+  border-top:
+    1px solid
+    var(--background-modifier-border);
+
+  padding-top: 10px;
+}
+
+/* ================================
+   FILE PREVIEW
+   ================================ */
+
+.ovm-review-preview-grid {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 1fr)
+    minmax(0, 1fr);
+
+  gap: 10px;
+
+  margin-top: 12px;
+}
+
+.ovm-review-preview {
+  min-width: 0;
+
+  border:
+    1px solid
+    var(--background-modifier-border);
+
+  border-radius: 6px;
+
+  overflow: hidden;
+
+  background:
+    var(--background-secondary);
+}
+
+.ovm-preview-header {
+  padding: 7px 9px;
+
+  border-bottom:
+    1px solid
+    var(--background-modifier-border);
+
+  background:
+    var(--background-secondary-alt);
+}
+
+.ovm-preview-meta {
+  font-size: 0.75em;
+  color: var(--text-muted);
+}
+
+.ovm-preview-path {
+  padding: 7px 9px;
+
+  font-family: var(--font-monospace);
+  font-size: 0.75em;
+
+  color: var(--text-muted);
+
+  overflow-wrap: anywhere;
+
+  border-bottom:
+    1px solid
+    var(--background-modifier-border);
+}
+
+.ovm-preview-content {
+  margin: 0;
+
+  padding: 10px;
+
+  min-height: 240px;
+  max-height: 55vh;
+
+  overflow: auto;
+
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+
+  font-family: var(--font-monospace);
+  font-size: 0.82em;
+
+  line-height: 1.45;
+
+  background:
+    var(--background-primary);
+}
+
+.ovm-preview-note {
+  padding: 6px 9px;
+
+  font-size: 0.75em;
+
+  color: var(--text-muted);
+
+  border-top:
+    1px solid
+    var(--background-modifier-border);
+}
+
+/* ================================
+   REVIEW MODAL WIDTH
+   ================================ */
+
+/*
+ * Không để modal quá rộng trên màn hình lớn,
+ * nhưng cũng không để quá hẹp khiến phải kéo ngang.
+ */
+.modal-container:has(.ovm-review-modal) {
+  width: min(1500px, 94vw);
+  max-width: 1500px;
+}
+
+.ovm-review-modal {
+  width: 100%;
+}
+
+/* ================================
+   RESPONSIVE
+   ================================ */
+
+@media (max-width: 1400px) {
+  .ovm-review-split {
+    grid-template-columns:
+      minmax(400px, 0.9fr)
+      minmax(560px, 1.1fr);
+  }
+}
+
+@media (max-width: 1100px) {
+  .ovm-review-split {
+    grid-template-columns:
+      minmax(360px, 0.85fr)
+      minmax(500px, 1.15fr);
+  }
+
+  .ovm-review-preview-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 900px) {
+  .ovm-review-split {
+    grid-template-columns: 1fr;
+  }
+
+  .ovm-review-left,
+  .ovm-review-right {
+    max-height: none;
+  }
+
+  .ovm-review-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ovm-review-toolbar .setting-item {
+    max-width: none;
+  }
+}
+
+/* ================================
+   OVM Diff Viewer
+   ================================ */
+
+.ovm-diff-section {
+  margin-top: 16px;
+}
+
+.ovm-diff-summary {
+  margin-bottom: 8px;
+  color: var(--text-muted);
+}
+
+.ovm-diff-table {
+  width: 100%;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 6px;
+  overflow: auto;
+  font-family: var(--font-monospace);
+  font-size: var(--font-smallest);
+}
+
+.ovm-diff-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  width: 100%;
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.ovm-diff-row:last-child {
+  border-bottom: none;
+}
+
+.ovm-diff-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--background-secondary);
+  font-family: var(--font-interface);
+  font-weight: 600;
+}
+
+.ovm-diff-cell {
+  min-width: 0;
+  padding: 6px 8px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: text;
+}
+
+.ovm-diff-cell + .ovm-diff-cell {
+  border-left: 1px solid var(--background-modifier-border);
+}
+
+/* Dòng giống nhau */
+.ovm-diff-same {
+  background: var(--background-primary);
+}
+
+/* Dòng bị xóa ở Vault A */
+.ovm-diff-removed {
+  background: rgba(255, 80, 80, 0.08);
+}
+
+/* Dòng được thêm ở Vault B */
+.ovm-diff-added {
+  background: rgba(80, 180, 100, 0.08);
+}
+
+/* Dòng thay đổi */
+.ovm-diff-changed {
+  background: rgba(220, 180, 60, 0.10);
+}

@@ -1,0 +1,4 @@
+import {scanVault} from './scanner';
+import path from 'node:path';
+import {promises as fs} from 'node:fs';
+export async function validateVault(root:string){const files=await scanVault(root);const known=new Set(files.map(f=>f.path.replace(/\.md$/i,'')));const brokenW:string[]=[];const brokenM:string[]=[];for(const f of files.filter(x=>x.markdown)){const text=await fs.readFile(path.join(root,f.path),'utf8');for(const w of f.wikilinks){const p=w.replace(/\\/g,'/').replace(/\.md$/i,'');if(!known.has(p))brokenW.push(`${f.path} -> ${w}`);}for(const m of f.markdownLinks)if(!/^https?:\/\//i.test(m)&&!m.startsWith('#')){const p=path.posix.normalize(path.posix.join(path.posix.dirname(f.path),m));if(!known.has(p.replace(/\.md$/i,'')))brokenM.push(`${f.path} -> ${m}`);}}return {totalFiles:files.length,markdownFiles:files.filter(x=>x.markdown).length,brokenWikilinks:brokenW,brokenMarkdownLinks:brokenM};}

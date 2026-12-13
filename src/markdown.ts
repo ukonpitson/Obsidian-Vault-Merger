@@ -1,0 +1,5 @@
+export function headings(text:string):string[]{ return [...text.matchAll(/^(#{1,6})[ \t]+(.+)$/gm)].map(m=>m[2].trim()); }
+export function frontmatter(text:string):string { const m=text.match(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/); return m?.[0]??''; }
+export function normalizeMarkdown(text:string):string { return text.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/,'').replace(/<!--[^]*?-->/g,'').replace(/\s+/g,' ').trim().toLowerCase(); }
+export function stripContent(text:string, mode:'keep-headings'|'keep-frontmatter'|'keep-structure'):string { const fm=frontmatter(text); const hs=[...text.matchAll(/^#{1,6}[ \t]+.*$/gm)].map(m=>m[0]); if(mode==='keep-frontmatter') return fm; if(mode==='keep-structure') return fm+(fm?'\n':'')+hs.join('\n')+(hs.length?'\n':''); return hs.join('\n')+(hs.length?'\n':''); }
+export function links(text:string):{wikilinks:string[]; markdownLinks:string[]} { const w=[...text.matchAll(/!?(?:\[\[)([^\]|#]+)(?:#[^\]|]+)?(?:\|[^\]]+)?\]\]/g)].map(m=>m[1].trim()); const md=[...text.matchAll(/\[[^\]]+\]\(([^)]+)\)/g)].map(m=>m[1].trim()); return {wikilinks:w,markdownLinks:md}; }

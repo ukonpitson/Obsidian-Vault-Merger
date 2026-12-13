@@ -1,0 +1,7 @@
+import {promises as fs} from 'node:fs';
+import path from 'node:path';
+import {deflateRawSync} from 'node:zlib';
+
+function crc32(buf:Buffer):number{let c=0xffffffff;for(const byte of buf){c^=byte;for(let k=0;k<8;k++)c=(c>>>1)^((c&1)?0xedb88320:0);}return (c^0xffffffff)>>>0;}
+function u16(n:number){const b=Buffer.alloc(2);b.writeUInt16LE(n);return b;}function u32(n:number){const b=Buffer.alloc(4);b.writeUInt32LE(n>>>0);return b;}
+export async function writeZipFromFiles(root:string,files:{source:string;entry:string;content?:Buffer}[],dest:string):Promise<void>{const chunks:Buffer[]=[];const central:Buffer[]=[];let offset=0;for(const f of files){const data=f.content??await fs.readFile(path.join(root,f.source));const compressed=deflateRawSync(data);const name=Buffer.from(f.entry.replace(/\\/g,'/'),'utf8');const crc=crc32(data);const local=Buffer.concat([u32(0x04034b50),u16(20),u16(0),u16(8),u16(0),u16(0),u32(crc),u32(compressed.length),u32(data.length),u16(name.length),u16(0),name,compressed]);chunks.push(local);const c=Buffer.concat([u32(0x02014b50),u16(20),u16(20),u16(0),u16(8),u16(0),u16(0),u32(crc),u32(compressed.length),u32(data.length),u16(name.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(offset),name]);central.push(c);offset+=local.length;}const centralBuf=Buffer.concat(central);const end=Buffer.concat([u32(0x06054b50),u16(0),u16(0),u16(files.length),u16(files.length),u32(centralBuf.length),u32(offset),u16(0)]);await fs.writeFile(dest,Buffer.concat([...chunks,centralBuf,end]));}

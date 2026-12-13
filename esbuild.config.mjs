@@ -1,0 +1,17 @@
+import esbuild from 'esbuild';
+
+const production = process.argv.includes('--production');
+
+await esbuild.build({
+  entryPoints:['src/main.ts'],
+  bundle:true,
+  external:['obsidian','electron','@codemirror/*','codemirror','node:*'],
+  format:'cjs',
+  platform:'node',
+  target:'es2020',
+  sourcemap: production ? false : 'inline',
+  minify:production,
+  treeShaking:true,
+  outfile:'main.js',
+  logLevel:'info'
+});
