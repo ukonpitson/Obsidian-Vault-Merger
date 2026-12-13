@@ -1,7 +1,7 @@
 {
   "id": "ovm",
   "name": "OVM — Obsidian Vault Merger",
-  "version": "1.4.2",
+  "version": "1.5.0",
   "minAppVersion": "1.5.0",
   "description": "Compare, review, merge, validate and export Obsidian vaults.",
   "author": "OVM Project",

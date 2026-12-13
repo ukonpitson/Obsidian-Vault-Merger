@@ -16,6 +16,7 @@ import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { Decision, Match } from './types';
 import { diffText, DiffRow } from './diff';
+import { mergeVaults, MergeResult } from './merger';
 
 const REVIEW_MAX_BYTES = 120 * 1024;
 
@@ -669,6 +670,7 @@ class DashboardModal extends Modal {
 
   vaultA = '';
   vaultB = '';
+  vaultOutput = '';
 
   statusEl!: HTMLElement;
 
@@ -742,6 +744,23 @@ class DashboardModal extends Modal {
       cls: 'ovm-buttons'
     });
 
+    new Setting(contentEl)
+      .setName('Vault kết quả')
+      .setDesc(
+        'Đường dẫn đầy đủ đến Vault C. OVM sẽ tạo Vault mới và không sửa Vault A/B.'
+      )
+      .addText(t => {
+        t.setPlaceholder(
+          'D:\\Obsidian\\Vault-Merged'
+        );
+
+        t.setValue(this.vaultOutput);
+
+        t.onChange(v => {
+          this.vaultOutput = v.trim();
+        });
+      });
+
     new ButtonComponent(buttons)
       .setButtonText('Scan & Compare')
       .setCta()
@@ -761,6 +780,13 @@ class DashboardModal extends Modal {
           );
 
         modal.open();
+      });
+
+    new ButtonComponent(buttons)
+      .setButtonText('Tạo Vault kết quả')
+      .setCta()
+      .onClick(async () => {
+        await this.runMerge();
       });
 
     new ButtonComponent(buttons)
@@ -845,6 +871,125 @@ class DashboardModal extends Modal {
 
       new Notice(
         `OVM lỗi: ${msg}`
+      );
+    }
+  }
+
+  async runMerge() {
+    const a = this.vaultA.trim();
+    const b = this.vaultB.trim();
+    const output = this.vaultOutput.trim();
+
+    if (!a || !b || !output) {
+      new Notice(
+        'Vui lòng nhập Vault A, Vault B và Vault kết quả.'
+      );
+      return;
+    }
+
+    const resolvedA = path.resolve(a);
+    const resolvedB = path.resolve(b);
+    const resolvedOutput = path.resolve(output);
+
+    if (resolvedA === resolvedB) {
+      new Notice(
+        'Vault A và Vault B phải là hai Vault khác nhau.'
+      );
+      return;
+    }
+
+    if (
+      resolvedOutput === resolvedA ||
+      resolvedOutput === resolvedB
+    ) {
+      new Notice(
+        'Vault kết quả phải là một thư mục khác Vault A và Vault B.'
+      );
+      return;
+    }
+
+    this.statusEl.setText(
+      'Đang tạo Vault kết quả...'
+    );
+
+    try {
+      const matches =
+        await this.plugin.loadScan();
+
+      if (!matches.length) {
+        throw new Error(
+          'Chưa có dữ liệu Scan. Hãy chạy Scan & Compare trước.'
+        );
+      }
+
+      const decisions =
+        await this.plugin.loadDecisions();
+
+      /*
+       * Kiểm tra còn mục REVIEW hay không.
+       * Không cho phép tạo Vault kết quả khi vẫn còn
+       * quyết định chưa được người dùng xác nhận.
+       */
+      const pendingReview = matches.filter(m => {
+        const decision =
+          decisions[decisionKey(m)] ??
+          m.decision ??
+          'REVIEW';
+
+        return decision === 'REVIEW';
+      });
+
+      if (pendingReview.length > 0) {
+        throw new Error(
+          `Còn ${pendingReview.length} mục chưa quyết định. ` +
+          `Hãy hoàn tất Review trước khi Merge.`
+        );
+      }
+
+      const result: MergeResult =
+        await mergeVaults({
+          vaultA: resolvedA,
+          vaultB: resolvedB,
+          output: resolvedOutput,
+          matches,
+          decisions
+        });
+
+      await this.plugin.saveMergeLog(result);
+
+      const summary =
+        `Đã tạo Vault kết quả.\n\n` +
+        `Vault C: ${resolvedOutput}\n` +
+        `Tổng mục: ${result.total}\n` +
+        `Đã copy: ${result.copied}\n` +
+        `Bỏ qua: ${result.skipped}\n` +
+        `Blocked: ${result.blocked}\n` +
+        `Lỗi: ${result.errors}\n\n` +
+        `Log: .ovm/merge-log.json`;
+
+      this.statusEl.setText(summary);
+
+      if (result.errors > 0 || result.blocked > 0) {
+        new Notice(
+          `OVM: Merge hoàn tất nhưng còn ${result.errors} lỗi và ${result.blocked} mục Blocked.`
+        );
+      } else {
+        new Notice(
+          'OVM: đã tạo Vault kết quả thành công.'
+        );
+      }
+    } catch (e) {
+      const msg =
+        e instanceof Error
+          ? e.message
+          : String(e);
+
+      this.statusEl.setText(
+        `Merge lỗi:\n${msg}`
+      );
+
+      new Notice(
+        `OVM Merge lỗi: ${msg}`
       );
     }
   }
@@ -968,6 +1113,32 @@ export default class OVMPlugin
      * được sử dụng.
      */
     await this.saveDecisions({});
+  }
+
+  async saveMergeLog(result: MergeResult) {
+    const base =
+      basePath(this.app);
+
+    const ovmDir =
+      path.join(base, '.ovm');
+
+    await fs.mkdir(
+      ovmDir,
+      { recursive: true }
+    );
+
+    await fs.writeFile(
+      path.join(
+        ovmDir,
+        'merge-log.json'
+      ),
+      JSON.stringify(
+        result,
+        null,
+        2
+      ),
+      'utf8'
+    );
   }
 
   async readVaultFile(
